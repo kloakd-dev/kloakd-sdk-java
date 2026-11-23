@@ -214,14 +214,43 @@ public class HttpTransport {
     }
 
     /**
-     * Resolve a URL the API returned: a full URL as is, an absolute path
-     * ({@code /api/v1/...}) against the base URL's origin, anything else
-     * relative to the organisation prefix.
+     * Resolve a URL the API returned (a 202's {@code poll_url}): a full URL
+     * as is, an absolute path ({@code /api/v1/...}) against the base URL's
+     * origin, anything else relative to the organisation prefix. The request
+     * carries the API key, so a URL that does not end up on the base URL's
+     * origin (scheme, host and port) throws {@link PollUrlRefusedException}
+     * and nothing is sent (GAP-SEC-37).
      */
     public String resolveUrl(String pathOrUrl) {
-        if (pathOrUrl.startsWith("http://") || pathOrUrl.startsWith("https://")) return pathOrUrl;
-        if (pathOrUrl.startsWith("/")) return URI.create(baseUrl + "/").resolve(pathOrUrl).toString();
-        return buildUrl(pathOrUrl, null);
+        URI base = URI.create(baseUrl + "/");
+        String allowed = origin(base);
+        String shown = base.getScheme() + "://" + base.getRawAuthority();
+        URI resolved;
+        try {
+            if (pathOrUrl.startsWith("/") || SCHEME.matcher(pathOrUrl).lookingAt()) {
+                resolved = base.resolve(pathOrUrl);
+            } else {
+                resolved = URI.create(buildUrl(pathOrUrl, null));
+            }
+        } catch (IllegalArgumentException e) {
+            throw new PollUrlRefusedException(pathOrUrl, shown);
+        }
+        if (resolved.getHost() == null || !allowed.equals(origin(resolved))) {
+            throw new PollUrlRefusedException(pathOrUrl, shown);
+        }
+        return resolved.toString();
+    }
+
+    private static final java.util.regex.Pattern SCHEME =
+            java.util.regex.Pattern.compile("[A-Za-z][A-Za-z0-9+.-]*:");
+
+    /** scheme://host:port, lower-cased, with the scheme's default port filled in. */
+    private static String origin(URI uri) {
+        String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(java.util.Locale.ROOT);
+        String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase(java.util.Locale.ROOT);
+        int port = uri.getPort();
+        if (port == -1) port = "https".equals(scheme) ? 443 : "http".equals(scheme) ? 80 : -1;
+        return scheme + "://" + host + ":" + port;
     }
 
     private HttpResponse<byte[]> exchange(String method, String url, Map<String, Object> body) {

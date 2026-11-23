@@ -7,6 +7,7 @@ import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.Duration;
 import java.util.*;
@@ -190,8 +191,58 @@ class HandOffTest {
     void pollUrlsResolveAgainstTheBaseUrlsOrigin() {
         var t = new HttpTransport(TEST_API_KEY, TEST_ORG_ID, "https://api.kloakd.dev/", Duration.ofSeconds(5), 0, null);
         assertEquals("https://api.kloakd.dev/api/v1/organizations/o/handoff/j", t.resolveUrl("/api/v1/organizations/o/handoff/j"));
-        assertEquals("https://other.example/x", t.resolveUrl("https://other.example/x"));
         assertEquals("https://api.kloakd.dev/api/v1/organizations/" + TEST_ORG_ID + "/evadr/jobs/j", t.resolveUrl("evadr/jobs/j"));
+        // A full URL on the same origin is used as it is.
+        assertEquals("https://API.kloakd.dev:443/api/v1/organizations/o/handoff/j",
+                t.resolveUrl("https://API.kloakd.dev:443/api/v1/organizations/o/handoff/j"));
+    }
+
+    // GAP-SEC-37: the poll carries the API key, so it goes only to the base URL's origin.
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "https://other.example/x",
+            "//other.example/x",
+            "http://api.kloakd.dev/x",
+            "https://api.kloakd.dev:8443/x",
+            "https://api.kloakd.dev.other.example/x",
+            "https://api.kloakd.dev@other.example/x",
+            "/\\other.example/x",
+            "javascript:alert(1)",
+            "file:///etc/passwd",
+    })
+    void aPollUrlOffTheBaseUrlsOriginIsRefused(String pollUrl) {
+        var t = new HttpTransport(TEST_API_KEY, TEST_ORG_ID, "https://api.kloakd.dev/", Duration.ofSeconds(5), 0, null);
+        var ex = assertThrows(PollUrlRefusedException.class, () -> t.resolveUrl(pollUrl));
+        assertEquals(pollUrl, ex.getPollUrl());
+        assertEquals("https://api.kloakd.dev", ex.getAllowedOrigin());
+        assertEquals("poll_url_refused", ex.getCode());
+        assertInstanceOf(KloakdException.class, ex);
+    }
+
+    @Test
+    void a202PollingAnotherHostRaisesAndSendsNothingThere() throws Exception {
+        var other = startServer();
+        try {
+            var otherRoutes = routes(other);
+            otherRoutes.json("GET handoff/job-1", 200, Map.of("status", "completed", "result", Map.of()));
+            String elsewhere = other.url("/api/v1/organizations/" + TEST_ORG_ID + "/handoff/job-1").toString();
+            routes.json("POST kolektr/extract", 202, accepted(elsewhere));
+
+            var ex = assertThrows(PollUrlRefusedException.class, () -> client.kolektr().extract("https://example.com"));
+            assertEquals(elsewhere, ex.getPollUrl());
+            assertEquals(0, other.getRequestCount());
+            assertEquals(List.of("POST kolektr/extract"), routes.seen);
+        } finally {
+            other.shutdown();
+        }
+    }
+
+    @Test
+    void a202WithAFullPollUrlOnTheBaseUrlIsFollowed() {
+        routes.json("POST kolektr/extract", 202, accepted(server.url(HANDOFF_POLL).toString()));
+        routes.json("GET handoff/job-1", 200, Map.of("status", "completed", "result", Map.of("total_records", 2)));
+
+        assertEquals(2, client.kolektr().extract("https://example.com").totalRecords());
     }
 
     @Test
