@@ -212,6 +212,22 @@ class BatchUnifiedTest {
         assertEquals("page=2&page_size=50", query());
     }
 
+    /** GAP-SDK-32: the states go as one repeated {@code status} parameter (kernel/jobs_runs_router.py). */
+    @Test
+    void listBatchJobs_sendsEachStatus() throws Exception {
+        routes.json("GET batch-jobs", 200, Map.of("total", 1, "batch_jobs", List.of(batch("failed", null))));
+
+        var page = client.listBatchJobs(0, 10, List.of("failed", "held_quota"));
+        assertEquals("page_size=10&status=failed&status=held_quota", query());
+        assertEquals(1, page.total());
+        assertEquals("failed", page.batchJobs().get(0).status());
+
+        client.listBatchJobs(0, 0, List.of("running"));
+        assertEquals("status=running", query());
+        client.listBatchJobs(0, 0, List.of());
+        assertEquals("", query());
+    }
+
     @Test
     void getBatchJobResults_listsTheItems() throws Exception {
         var failed = new HashMap<String, Object>();

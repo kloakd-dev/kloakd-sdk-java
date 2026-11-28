@@ -216,10 +216,35 @@ public final class Kloakd {
      * @param pageSize 1 to 100; 0 for the API's default (20)
      */
     public BatchJobsPage listBatchJobs(int page, int pageSize) {
+        return listBatchJobs(page, pageSize, null);
+    }
+
+    /**
+     * The organisation's batch jobs in some states, newest first
+     * ({@code GET batch-jobs}); {@code total} then counts the matching batches.
+     *
+     * @param page     from 1; 0 for the API's default
+     * @param pageSize 1 to 100; 0 for the API's default (20)
+     * @param statuses only batches in these states ({@code pending}, {@code running},
+     *                 {@code paused}, {@code completed}, {@code failed}, {@code cancelled},
+     *                 {@code held_quota}), sent as one repeated {@code status} parameter;
+     *                 null or empty for every state
+     * @throws ApiException 422: a state the API does not know
+     */
+    public BatchJobsPage listBatchJobs(int page, int pageSize, List<String> statuses) {
         var params = new LinkedHashMap<String, String>();
         if (page > 0) params.put("page", String.valueOf(page));
         if (pageSize > 0) params.put("page_size", String.valueOf(pageSize));
-        var m = transport.get("batch-jobs", params.isEmpty() ? null : params);
+        String path = "batch-jobs";
+        if (statuses != null && !statuses.isEmpty()) {
+            // A repeated query parameter: written into the path, with the others.
+            var q = new StringJoiner("&");
+            params.forEach((k, v) -> q.add(enc(k) + "=" + enc(v)));
+            for (String state : statuses) q.add("status=" + enc(state));
+            path = path + "?" + q;
+            params.clear();
+        }
+        var m = transport.get(path, params.isEmpty() ? null : params);
         var jobs = new ArrayList<BatchJob>();
         for (var job : maps(m.get("batch_jobs"))) jobs.add(parseBatchJob(job));
         return new BatchJobsPage(intOf(m.get("total")), Collections.unmodifiableList(jobs));
@@ -627,5 +652,9 @@ public final class Kloakd {
                 throw new IllegalArgumentException("organizationId is required");
             return new Kloakd(this);
         }
+    }
+
+    private static String enc(String value) {
+        return java.net.URLEncoder.encode(value, java.nio.charset.StandardCharsets.UTF_8);
     }
 }

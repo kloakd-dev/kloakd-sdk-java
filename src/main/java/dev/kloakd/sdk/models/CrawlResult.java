@@ -50,8 +50,10 @@ import java.util.Map;
  * @param includeResources the page extras the crawl loads ({@code include_resources}; empty: none,
  *                         the default), or null when not reported
  * @param resourceBytes the crawl's pages' fetch weight in bytes, summed by request category
- *                      ({@code resource_bytes}; see {@link ResourceCounts}), every attempt's;
- *                      null until the crawl reports it
+ *                      ({@code resource_bytes}; see {@link ResourceCounts}), every attempt's,
+ *                      with {@code outside_pages}: the crawl's requests that belong to no page
+ *                      (robots.txt, sitemaps, API probes), so the categories come close to the
+ *                      crawl's data use; null until the crawl reports it
  * @param blockedRequests the requests {@code include_resources} blocked, summed by category
  *                        ({@code blocked_requests}); null until the crawl reports it
  */
