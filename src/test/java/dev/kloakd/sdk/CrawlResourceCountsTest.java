@@ -28,7 +28,9 @@ class CrawlResourceCountsTest {
 
     private static final Duration FAST = Duration.ofMillis(1);
     private static final Duration SHORT = Duration.ofSeconds(5);
-    private static final Map<String, Object> RESOURCE_BYTES = Map.of("document", 52340, "script", 310200, "data", 4100);
+    /** {@code outside_pages}: on the status only (kobe-scraper a91d6788 modules/webgrph/module.py:1275). */
+    private static final Map<String, Object> RESOURCE_BYTES =
+            Map.of("document", 52340, "script", 310200, "data", 4100, "outside_pages", 34909);
     private static final Map<String, Object> BLOCKED = Map.of("images", 41, "fonts", 6, "tracking", 12);
 
     private MockWebServer server;
@@ -74,7 +76,7 @@ class CrawlResourceCountsTest {
                 "blocked_requests", Map.of("images", 41)));
 
         CrawlResult r = client.webgrph().waitForCrawl("c1", FAST, SHORT);
-        assertEquals(Map.of("document", 52340, "script", 310200, "data", 4100), r.resourceBytes());
+        assertEquals(Map.of("document", 52340, "script", 310200, "data", 4100, "outside_pages", 34909), r.resourceBytes());
         assertEquals(Map.of("images", 41, "fonts", 6, "tracking", 12), r.blockedRequests());
         PageNode page = r.pages().get(0);
         assertEquals(Map.of("document", 52340, "script", 310200), page.resourceBytes());

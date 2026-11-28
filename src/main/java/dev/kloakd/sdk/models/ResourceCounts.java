@@ -13,7 +13,9 @@ import java.util.Map;
  * @param resourceBytes   bytes fetched by request category ({@code document}, {@code script},
  *                        {@code data}, {@code images}, {@code media}, {@code fonts},
  *                        {@code stylesheets}, {@code tracking}), every attempt's, failed ones
- *                        included; null when not reported
+ *                        included; a crawl status also has {@code outside_pages} (the crawl's
+ *                        requests that belong to no page), a page node never; null when not
+ *                        reported
  * @param blockedRequests the requests {@code include_resources} blocked, by category; null when
  *                        not reported
  */
