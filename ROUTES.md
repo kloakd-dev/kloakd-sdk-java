@@ -1,5 +1,17 @@
 # Routes called by the Java SDK
 
+## Unreleased: crawl resource counts and Kolektr list bounds
+
+From kobe-scraper main 3ea9db55. No route is added or removed.
+
+| Call | Java method | Notes |
+|---|---|---|
+| `GET webgrph/crawl/{crawl_id}` | `waitForCrawl`, `crawl` | `resource_bytes`, `blocked_requests` (`CrawlStatusResponse`, `modules/webgrph/router.py:197-198`) into `CrawlResult.resourceBytes()`, `blockedRequests()`; `ResourceCounts.from(map)` reads them from any status map |
+| `GET webgrph/crawl/{crawl_id}/pages` | `getCrawlPages`, `waitForCrawl` | `metadata.resource_bytes`, `metadata.blocked_requests` (`NodeMetadata`, `router.py:112-113`): `PageNode.resourceBytes()`, `blockedRequests()` |
+| `GET kolektr/jobs` | `listJobs(page, limit, statusFilter)` | `page` from 1, `limit` 1 to 100; 422 outside them (`modules/kolektr/router.py:947`, `:953-954`) |
+| `GET kolektr/scrapers` | `listScrapers(page, pageSize, isTemplate)` | `page` from 1, `page_size` 1 to 100; 422 outside them (`router.py:1045-1046`) |
+| `GET kolektr/content` | `listContent(page, pageSize, search)` | `page` from 1, `page_size` 1 to 100; 422 outside them (`router.py:1189-1190`) |
+
 ## Unreleased: robots.txt acknowledgement
 
 Against kobe-scraper `core/compliance/robots.py` (`ACK_FIELD =

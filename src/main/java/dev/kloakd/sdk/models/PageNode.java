@@ -15,7 +15,7 @@ import java.util.Map;
  * @param children URLs this page links to
  * @param metadata the node's metadata ({@code title}, {@code is_navigation},
  *                 {@code is_api_node}, {@code is_grouping}, {@code fetch_status},
- *                 {@code fetch_error}, ...)
+ *                 {@code fetch_error}, {@code resource_bytes}, {@code blocked_requests}, ...)
  */
 public record PageNode(
         String id,
@@ -49,5 +49,22 @@ public record PageNode(
     /** Why the page was not fetched ({@code metadata.fetch_error}), or null. */
     public String fetchError() {
         return metadata != null && metadata.get("fetch_error") instanceof String s ? s : null;
+    }
+
+    /**
+     * What fetching the page weighed, in bytes by request category
+     * ({@code metadata.resource_bytes}; see {@link ResourceCounts}), every
+     * attempt's, failed ones included; null when not reported.
+     */
+    public Map<String, Integer> resourceBytes() {
+        return ResourceCounts.from(metadata).resourceBytes();
+    }
+
+    /**
+     * The requests the job's {@code include_resources} blocked, by category
+     * ({@code metadata.blocked_requests}); null when not reported.
+     */
+    public Map<String, Integer> blockedRequests() {
+        return ResourceCounts.from(metadata).blockedRequests();
     }
 }

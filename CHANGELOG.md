@@ -7,6 +7,22 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Added: crawl resource counts (28 November 2026; GAP-SDK-31)
+
+For kobe-scraper main 3ea9db55 (`modules/webgrph/router.py:112-113`,
+`:197-198`). `ROUTES.md` lists the routes.
+
+- `CrawlResult.resourceBytes()` and `blockedRequests()` (two new record
+  components; the earlier constructors are kept), `PageNode.resourceBytes()`
+  and `blockedRequests()` (read from `metadata`), and `ResourceCounts.from`:
+  maps of request category to number, null when the API reports none.
+- `continueCrawl` and `continueCrawlExtract` docs: pages an earlier part did
+  not get are asked for again, and each attempt uses data.
+- `ExtractOptions` `level` docs: with no level, a Level 1 run that falls
+  short moves to Level 2 once, which uses more data.
+- `listJobs`, `listContent`, `listScrapers` docs: page sizes 1 to 100, `page`
+  from 1 (the API answers 422 outside them).
+
 ### Added: robots.txt acknowledgement (GAP-DOC-35)
 
 Against kobe-scraper `core/compliance/robots.py` (`RobotsAcknowledgementField`,
