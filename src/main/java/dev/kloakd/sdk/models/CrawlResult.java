@@ -1,6 +1,7 @@
 package dev.kloakd.sdk.models;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Result of Webgrph.crawl() / waitForCrawl() / startCrawl().
@@ -48,6 +49,11 @@ import java.util.List;
  * @param maxDataMb the crawl's data limit in MB ({@code max_data_mb}), or null when it has none
  * @param includeResources the page extras the crawl loads ({@code include_resources}; empty: none,
  *                         the default), or null when not reported
+ * @param resourceBytes the crawl's pages' fetch weight in bytes, summed by request category
+ *                      ({@code resource_bytes}; see {@link ResourceCounts}), every attempt's;
+ *                      null until the crawl reports it
+ * @param blockedRequests the requests {@code include_resources} blocked, summed by category
+ *                        ({@code blocked_requests}); null until the crawl reports it
  */
 public record CrawlResult(
         boolean success,
@@ -74,8 +80,23 @@ public record CrawlResult(
         Double estRemainingS,
         Double dataUsedMb,
         Double maxDataMb,
-        List<String> includeResources
+        List<String> includeResources,
+        Map<String, Integer> resourceBytes,
+        Map<String, Integer> blockedRequests
 ) {
+    /** The components before the resource counts (no {@code resourceBytes}, {@code blockedRequests}). */
+    public CrawlResult(boolean success, String crawlId, String url, String status, int totalPages,
+            int maxDepthReached, List<PageNode> pages, int total, String artifactId, String error,
+            Boolean isPartial, String partialReason, Boolean resumable, Integer pagesDiscovered,
+            Integer pagesFetched, Integer pagesUnfetched, String errorCode, String message, boolean held,
+            Integer timeBudgetS, Double elapsedS, Double estRemainingS, Double dataUsedMb, Double maxDataMb,
+            List<String> includeResources) {
+        this(success, crawlId, url, status, totalPages, maxDepthReached, pages, total, artifactId, error,
+                isPartial, partialReason, resumable, pagesDiscovered, pagesFetched, pagesUnfetched,
+                errorCode, message, held, timeBudgetS, elapsedS, estRemainingS, dataUsedMb, maxDataMb,
+                includeResources, null, null);
+    }
+
     /** The components before the data limit (no {@code dataUsedMb}, {@code maxDataMb}, {@code includeResources}). */
     public CrawlResult(boolean success, String crawlId, String url, String status, int totalPages,
             int maxDepthReached, List<PageNode> pages, int total, String artifactId, String error,
@@ -84,7 +105,7 @@ public record CrawlResult(
             Integer timeBudgetS, Double elapsedS, Double estRemainingS) {
         this(success, crawlId, url, status, totalPages, maxDepthReached, pages, total, artifactId, error,
                 isPartial, partialReason, resumable, pagesDiscovered, pagesFetched, pagesUnfetched,
-                errorCode, message, held, timeBudgetS, elapsedS, estRemainingS, null, null, null);
+                errorCode, message, held, timeBudgetS, elapsedS, estRemainingS, null, null, null, null, null);
     }
 
     /** The 0.7.0 components only (no time budget fields). */
@@ -94,13 +115,14 @@ public record CrawlResult(
             Integer pagesFetched, Integer pagesUnfetched, String errorCode, String message, boolean held) {
         this(success, crawlId, url, status, totalPages, maxDepthReached, pages, total, artifactId, error,
                 isPartial, partialReason, resumable, pagesDiscovered, pagesFetched, pagesUnfetched,
-                errorCode, message, held, null, null, null, null, null, null);
+                errorCode, message, held, null, null, null, null, null, null, null, null);
     }
 
     /** The 0.6.0 components only. */
     public CrawlResult(boolean success, String crawlId, String url, String status, int totalPages,
             int maxDepthReached, List<PageNode> pages, int total, String artifactId, String error) {
         this(success, crawlId, url, status, totalPages, maxDepthReached, pages, total, artifactId, error,
-                null, null, null, null, null, null, null, null, false, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, false, null, null, null, null, null, null,
+                null, null);
     }
 }

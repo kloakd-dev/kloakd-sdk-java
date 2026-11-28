@@ -233,7 +233,8 @@ public final class KolektrNamespace {
 
     public Map<String, Object> listContent() { return listContent(0, 0, null); }
 
-    /** Stored content items (page/pageSize 0 for the defaults, 1 and 20; {@code search} matches URL or title). */
+    /** Stored content items (page/pageSize 0 for the defaults, 1 and 20; {@code search} matches URL or title).
+     *  {@code page} is from 1 and {@code pageSize} 1 to 100; the API answers 422 outside them. */
     public Map<String, Object> listContent(int page, int pageSize, String search) {
         var p = paging("page", page, "page_size", pageSize);
         if (search != null) p.put("search", search);
@@ -247,7 +248,8 @@ public final class KolektrNamespace {
 
     public Map<String, Object> listJobs() { return listJobs(0, 0, null); }
 
-    /** Extraction jobs (page/limit 0 for the defaults, 1 and 20; {@code statusFilter} may be null). */
+    /** Extraction jobs (page/limit 0 for the defaults, 1 and 20; {@code statusFilter} may be null).
+     *  {@code page} is from 1 and {@code limit} 1 to 100; the API answers 422 outside them. */
     public Map<String, Object> listJobs(int page, int limit, String statusFilter) {
         var p = paging("page", page, "limit", limit);
         if (statusFilter != null) p.put("status_filter", statusFilter);
@@ -261,7 +263,8 @@ public final class KolektrNamespace {
 
     public Map<String, Object> listScrapers() { return listScrapers(0, 0, null); }
 
-    /** Scraper configs (page/pageSize 0 for the defaults, 1 and 20; {@code isTemplate} null for all). */
+    /** Scraper configs (page/pageSize 0 for the defaults, 1 and 20; {@code isTemplate} null for all).
+     *  {@code page} is from 1 and {@code pageSize} 1 to 100; the API answers 422 outside them. */
     public Map<String, Object> listScrapers(int page, int pageSize, Boolean isTemplate) {
         var p = paging("page", page, "page_size", pageSize);
         if (isTemplate != null) p.put("is_template", String.valueOf(isTemplate));
