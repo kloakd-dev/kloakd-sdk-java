@@ -7,6 +7,20 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Added: Fetchyr's 503 when no crawler ran the task (29 November 2026; GAP-SDK-34)
+
+For kobe-scraper f947fdc9 and later (`modules/fetchyr/router.py`
+`_not_run`, GAP-R1W-453).
+
+- `CrawlerTaskNotRunException`, a subclass of `ApiException` (503,
+  `getCode()` `crawler_task_not_run`): `fetchyr().authenticate`,
+  `detectForms` and `fillForm` throw it when the task did not run to its
+  end on a crawler. `getReason()` is the API's `detail.reason`
+  (`no_crawler_free`, `episode_overran`, `episode_task_failed` or
+  `not_run`) and `getMessage()` its `detail.message`. Not retried (a
+  `POST`). A 503 whose `detail` is a string is still an `ApiException`
+  with that text.
+
 ### Added: batch list by status (28 November 2026; GAP-SDK-32)
 
 For kobe-scraper main fdc554a4 and later (`kernel/jobs_runs_router.py`

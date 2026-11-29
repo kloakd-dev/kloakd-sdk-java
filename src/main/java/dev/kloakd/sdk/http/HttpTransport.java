@@ -646,6 +646,10 @@ public class HttpTransport {
             return new BillingUnavailableException(msg,
                     headerRetry > 0 ? headerRetry : intVal(detail, "retry_after", 30));
         }
+        if (status == 503 && CrawlerTaskNotRunException.CODE.equals(code)) {
+            // modules/fetchyr/router.py _not_run (GAP-R1W-453)
+            return new CrawlerTaskNotRunException(msg, str(detail, "reason"));
+        }
         if (status == 503 && (RobotsCheckUnavailableException.CODE.equals(code)
                 || RobotsCheckUnavailableException.CODE.equals(str(detail, "code")))) {
             // core/compliance/robots.py unavailable(): Retry-After, and retry_after_s in the body
