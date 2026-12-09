@@ -1,6 +1,6 @@
 # Routes called by the Java SDK
 
-## Unreleased: crawl resource counts and Kolektr list bounds
+## 0.8.0: crawl resource counts and Kolektr list bounds
 
 From kobe-scraper main 3ea9db55. No route is added or removed.
 
@@ -12,7 +12,7 @@ From kobe-scraper main 3ea9db55. No route is added or removed.
 | `GET kolektr/scrapers` | `listScrapers(page, pageSize, isTemplate)` | `page` from 1, `page_size` 1 to 100; 422 outside them (`router.py:1045-1046`) |
 | `GET kolektr/content` | `listContent(page, pageSize, search)` | `page` from 1, `page_size` 1 to 100; 422 outside them (`router.py:1189-1190`) |
 
-## Unreleased: robots.txt acknowledgement
+## 0.8.0: robots.txt acknowledgement
 
 Against kobe-scraper `core/compliance/robots.py` (`ACK_FIELD =
 "robots_acknowledged_hosts"`, `RobotsAcknowledgementField`, at most 50 hosts)
@@ -41,7 +41,7 @@ Not called by this SDK, though they take the field: `analysis/complexity`,
 `analysis/site-profile`, `analysis/page-structure`, `analysis/element-preview`,
 `analysis/validate-selectors` and `batch/url-import`.
 
-## Unreleased: cost control
+## 0.8.0: cost control
 
 Against the cost-control contract of 15 November 2026
 (`COST-CONTROL-CONTRACT.md`, sections 1–5 and 8; the backend is built to it
@@ -61,7 +61,7 @@ in parallel). The three new routes are listed in
 | `POST webgrph/crawl/{crawl_id}/continue`, `POST webgrph/crawl-extract/{job_id}/continue` | `continueCrawl`, `continueCrawlExtract` | body also `max_data_mb?` |
 | `GET webgrph/crawl/{crawl_id}`, `GET webgrph/crawl-extract/{job_id}` | `waitForCrawl`, `crawl`; `CrawlDataUse.from` | `data_used_mb`, `max_data_mb`, `include_resources`; `partial_reason` `data_limit` |
 
-## Unreleased: crawl estimate and continue with options
+## 0.8.0: crawl estimate and continue with options
 
 Against the crawl-estimate contract of 14 November 2026 (the backend is
 built to it in parallel). The three new routes are listed in

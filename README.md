@@ -15,7 +15,7 @@ Maven (`pom.xml`):
 <dependency>
   <groupId>dev.kloakd</groupId>
   <artifactId>kloakd-sdk</artifactId>
-  <version>0.7.0</version>
+  <version>0.8.0</version>
 </dependency>
 ```
 
@@ -23,7 +23,7 @@ Gradle (`build.gradle.kts`):
 
 ```kotlin
 dependencies {
-    implementation("dev.kloakd:kloakd-sdk:0.7.0")
+    implementation("dev.kloakd:kloakd-sdk:0.8.0")
 }
 ```
 
@@ -31,7 +31,7 @@ Gradle (Groovy `build.gradle`):
 
 ```groovy
 dependencies {
-    implementation 'dev.kloakd:kloakd-sdk:0.7.0'
+    implementation 'dev.kloakd:kloakd-sdk:0.8.0'
 }
 ```
 
@@ -762,7 +762,7 @@ Kloakd client = Kloakd.builder()
     .build();
 ```
 
-Every request sends `User-Agent: kloakd-sdk-java/0.7.0`.
+Every request sends `User-Agent: kloakd-sdk-java/0.8.0`.
 
 ### Retries
 
