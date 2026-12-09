@@ -136,7 +136,10 @@ public record CrawlEstimate(
      * @param reachable     whether the start page answered
      * @param sitemapPages  pages listed in the sitemap, or null when no sitemap was found
      * @param homepageLinks same-host links on the start page, or null when it was not fetched
-     * @param probeError    why the probe failed, or null
+     * @param probeError    why the probe found less, or null: for example that the site did
+     *                      not answer, or that the sitemap could not be read within the probe's
+     *                      12 s and no page of it was counted (which does not mean the site has
+     *                      none)
      */
     public record Site(boolean reachable, Integer sitemapPages, Integer homepageLinks, String probeError) {}
 

@@ -9,7 +9,10 @@ import java.util.Map;
  * @param schema the fields to extract, or null: an {@link ExtractSchema#toMap()}, the shorthand
  *               {@code {"title": "css:h1"}} (prefix optional) or a full
  *               {@code {"fields": [{"name", "selector", ...}], "pagination"?, "max_pages"?, "output_format"?}}
- * @param level {@code level1}, {@code level2}, or null for automatic
+ * @param level {@code level1}, {@code level2}, or null for automatic. In automatic mode a Level 1 run
+ *              that fails, or has no value for any asked field, moves to Level 2 once, which uses
+ *              more data ({@code level_reason} then says {@code moved to level2: ...});
+ *              {@code level1} keeps it at Level 1
  * @param options extra extraction options passed through as {@code options}, or null
  * @param fetchArtifactId an Evadr fetch artifact to extract from (skips the fetch), or null
  * @param sessionArtifactId an authenticated session (Fetchyr), or null

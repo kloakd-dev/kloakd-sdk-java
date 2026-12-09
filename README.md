@@ -828,6 +828,11 @@ try {
     // requires consent; estimate again and start with CrawlOptions.builder().acknowledge(estimate)
 } catch (BillingUnavailableException e) {
     // 503 billing_unavailable — usage could not be checked; retry later
+} catch (CrawlerTaskNotRunException e) {
+    // 503 crawler_task_not_run — fetchyr().authenticate, detectForms or fillForm did not run
+    // to its end on a crawler (not retried); getReason() is no_crawler_free (try again
+    // shortly), episode_overran, episode_task_failed or not_run
+    System.out.println(e.getReason() + ": " + e.getMessage());
 } catch (JobFailedException e) {
     // a request handed off as a job (202) failed or expired
     System.out.println("Job " + e.getJobId() + ": " + e.getMessage());

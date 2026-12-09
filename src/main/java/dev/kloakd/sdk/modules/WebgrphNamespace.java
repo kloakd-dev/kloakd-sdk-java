@@ -216,7 +216,8 @@ public final class WebgrphNamespace {
                 optInt(status, "pages_unfetched"), str(status, "error_code"), str(status, "message"), held,
                 optInt(status, "time_budget_s"), optDbl(status, "elapsed_s"), optDbl(status, "est_remaining_s"),
                 optDbl(status, "data_used_mb"), optDbl(status, "max_data_mb"),
-                CrawlDataUse.from(status).includeResources());
+                CrawlDataUse.from(status).includeResources(),
+                ResourceCounts.from(status).resourceBytes(), ResourceCounts.from(status).blockedRequests());
     }
 
     private static Double optDbl(Map<String, Object> m, String key) {
@@ -229,6 +230,12 @@ public final class WebgrphNamespace {
      * Only for an ended crawl whose {@link CrawlResult#resumable()} is true;
      * the crawl keeps its id, so wait for it again with
      * {@link #waitForCrawl(String)}. The quota checks of a new crawl apply.
+     *
+     * <p>Pages already fetched are not fetched again. Pages an earlier part
+     * asked for and did not get ({@link PageNode#fetchStatus()}
+     * {@code unfetched}) are asked for again, within {@code max_depth}, and
+     * each attempt uses data like any other fetch; a page the site answered
+     * 404 or 410, one robots.txt stopped, files and API endpoints are not.
      *
      * @throws dev.kloakd.sdk.errors.ApiException 409: the crawl cannot be continued (it is not
      *         resumable, has not ended, or its id is unknown) or is already continuing
@@ -470,7 +477,9 @@ public final class WebgrphNamespace {
     /**
      * Go on with a crawl-extract job whose crawl stopped early
      * ({@code POST webgrph/crawl-extract/{job_id}/continue}): the crawl goes
-     * on, then the new pages are extracted. With null or empty options no
+     * on (asking again, as {@link #continueCrawl(String)} does, for the pages
+     * an earlier part did not get; each attempt uses data), then the new
+     * pages are extracted. With null or empty options no
      * body is sent; otherwise {@code {"max_pages"?, "max_depth"?, "max_data_mb"?}}, clamped
      * to the plan and only allowed to rise. Wait for the job again with
      * {@link #waitForCrawlExtract(String)}.

@@ -1,5 +1,17 @@
 # Routes called by the Java SDK
 
+## Unreleased: crawl resource counts and Kolektr list bounds
+
+From kobe-scraper main 3ea9db55. No route is added or removed.
+
+| Call | Java method | Notes |
+|---|---|---|
+| `GET webgrph/crawl/{crawl_id}` | `waitForCrawl`, `crawl` | `resource_bytes`, `blocked_requests` (`CrawlStatusResponse`, `modules/webgrph/router.py:197-198`) into `CrawlResult.resourceBytes()`, `blockedRequests()`; `ResourceCounts.from(map)` reads them from any status map |
+| `GET webgrph/crawl/{crawl_id}/pages` | `getCrawlPages`, `waitForCrawl` | `metadata.resource_bytes`, `metadata.blocked_requests` (`NodeMetadata`, `router.py:112-113`): `PageNode.resourceBytes()`, `blockedRequests()` |
+| `GET kolektr/jobs` | `listJobs(page, limit, statusFilter)` | `page` from 1, `limit` 1 to 100; 422 outside them (`modules/kolektr/router.py:947`, `:953-954`) |
+| `GET kolektr/scrapers` | `listScrapers(page, pageSize, isTemplate)` | `page` from 1, `page_size` 1 to 100; 422 outside them (`router.py:1045-1046`) |
+| `GET kolektr/content` | `listContent(page, pageSize, search)` | `page` from 1, `page_size` 1 to 100; 422 outside them (`router.py:1189-1190`) |
+
 ## Unreleased: robots.txt acknowledgement
 
 Against kobe-scraper `core/compliance/robots.py` (`ACK_FIELD =
@@ -78,8 +90,8 @@ are made on the client's transport, outside the namespace scan of
 
 | Call | Java method | Notes |
 |---|---|---|
-| `POST batch-jobs` | `client.createBatchJob` | body `{urls, extraction_config?, crawl_id?, entity_type?, fields?}`; 201; 403 `test_key_not_allowed`, 409 `concurrent_limit`, 413 `batch_too_large`, 422 for no URLs, 503 `dispatch_failed` |
-| `GET batch-jobs` | `client.listBatchJobs` | `page`, `page_size` (1–100) |
+| `POST batch-jobs` | `client.createBatchJob` | body `{urls, extraction_config?, crawl_id?, entity_type?, fields?}`; 201; 403 `test_key_not_allowed`, 409 `concurrent_limit`, 413 `batch_too_large`, 422 for no URLs, 503 `dispatch_failed`; a body that is not an object, or `urls` that is not a list, is 422 with FastAPI's validation list in `detail` (kobe-scraper fdc554a4, `BatchJobCreate`, GAP-BATCH-12) |
+| `GET batch-jobs` | `client.listBatchJobs` | `page`, `page_size` (1–100); `status`, repeated for several states (`pending`, `running`, `paused`, `completed`, `failed`, `cancelled`, `held_quota`; any other value 422), and `total` then counts the matching batches (kobe-scraper fdc554a4, GAP-BATCH-10); the SDK sends it from `listBatchJobs(page, pageSize, statuses)` (GAP-SDK-32) |
 | `GET batch-jobs/{batch_job_id}` | `client.getBatchJob` | |
 | `GET batch-jobs/{batch_job_id}/results` | `client.getBatchJobResults` | `limit` (1–1000), `offset`; each item is `{job_id, url, status, extracted_data, api_data}` |
 | `POST batch-jobs/{batch_job_id}/pause` | `client.pauseBatchJob` | only a running batch; a paused one answers 200 unchanged; otherwise 409 `invalid_batch_transition` |

@@ -17,6 +17,74 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   polled as it was, with the API key. The API sends a path, which is followed
   on the base URL as before.
 
+### Added: Fetchyr's 503 when no crawler ran the task (29 November 2026; GAP-SDK-34)
+
+For kobe-scraper f947fdc9 and later (`modules/fetchyr/router.py`
+`_not_run`, GAP-R1W-453).
+
+- `CrawlerTaskNotRunException`, a subclass of `ApiException` (503,
+  `getCode()` `crawler_task_not_run`): `fetchyr().authenticate`,
+  `detectForms` and `fillForm` throw it when the task did not run to its
+  end on a crawler. `getReason()` is the API's `detail.reason`
+  (`no_crawler_free`, `episode_overran`, `episode_task_failed` or
+  `not_run`) and `getMessage()` its `detail.message`. Not retried (a
+  `POST`). A 503 whose `detail` is a string is still an `ApiException`
+  with that text.
+
+### Added: batch list by status (28 November 2026; GAP-SDK-32)
+
+For kobe-scraper main fdc554a4 and later (`kernel/jobs_runs_router.py`
+`list_batch_jobs`). `ROUTES.md` lists the routes.
+
+- `listBatchJobs(int page, int pageSize, List<String> statuses)`: only
+  batches in these states (`pending`, `running`, `paused`, `completed`,
+  `failed`, `cancelled`, `held_quota`), sent as the repeated `status` query
+  parameter; null or empty sends none. `total` then counts the matching
+  batches. A state the API does not know is an `ApiException` (422).
+  `listBatchJobs(int, int)` is kept and sends no state.
+
+### Changed: crawl data docs (28 November 2026; GAP-SDK-33)
+
+- `CrawlResult.resourceBytes()` and `ResourceCounts` docs: the crawl's
+  status also counts `outside_pages`, the crawl's requests that belong to no
+  page (robots.txt, sitemaps, API probes); a `PageNode`'s own
+  `resourceBytes()` never has it. The map is read whole, so the key was
+  already passed through.
+- `CrawlEstimate.Site.probeError` docs: it says why the probe found less,
+  for example that the sitemap could not be read within the probe's 12 s
+  and no page of it was counted (which does not mean the site has none).
+
+### API changes seen through the SDK (no SDK code changed)
+
+- `POST batch-jobs` checks its body: a body that is not an object, or
+  `urls` that is not a list, is an `ApiException` 422 with FastAPI's
+  validation list in `detail` (kobe-scraper fdc554a4, `BatchJobCreate`,
+  GAP-BATCH-12). An empty `urls` list is still 422 with the sentence
+  `urls must be a non-empty list`.
+- Evadr and Fetchyr answer an unexpected failure with a fixed text, never
+  its cause (kobe-scraper `modules/evadr/router.py:319`,
+  `modules/fetchyr/router.py:31`; GAP-SEC-63): a failed `evadr().fetch` is
+  an `UpstreamException` whose message is `Fetch failed`. A fetch that used
+  up the organisation's data allowance while it ran is now a
+  `QuotaExceededException` (429 `gb_exhausted`), not a 502 whose text
+  began `Fetch failed: gb_exhausted`.
+
+### Added: crawl resource counts (28 November 2026; GAP-SDK-31)
+
+For kobe-scraper main 3ea9db55 (`modules/webgrph/router.py:112-113`,
+`:197-198`). `ROUTES.md` lists the routes.
+
+- `CrawlResult.resourceBytes()` and `blockedRequests()` (two new record
+  components; the earlier constructors are kept), `PageNode.resourceBytes()`
+  and `blockedRequests()` (read from `metadata`), and `ResourceCounts.from`:
+  maps of request category to number, null when the API reports none.
+- `continueCrawl` and `continueCrawlExtract` docs: pages an earlier part did
+  not get are asked for again, and each attempt uses data.
+- `ExtractOptions` `level` docs: with no level, a Level 1 run that falls
+  short moves to Level 2 once, which uses more data.
+- `listJobs`, `listContent`, `listScrapers` docs: page sizes 1 to 100, `page`
+  from 1 (the API answers 422 outside them).
+
 ### Added: robots.txt acknowledgement (GAP-DOC-35)
 
 Against kobe-scraper `core/compliance/robots.py` (`RobotsAcknowledgementField`,
