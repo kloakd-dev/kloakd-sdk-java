@@ -88,8 +88,10 @@ same result as a direct answer. This applies to `evadr().fetch`,
 Polls start
 after `pollInterval` and wait 1.5 times longer each time (at most 15 s), up
 to `pollTimeout`; a failed or expired job throws `JobFailedException`, one
-still running `JobTimeoutException`. Set the wait per client, or per call
-for `fetch`:
+still running `JobTimeoutException`. A 202 whose `poll_url` is not on the
+base URL's origin throws `PollUrlRefusedException` before any poll: the poll
+carries your API key, so it is never sent to another origin. Set the wait per
+client, or per call for `fetch`:
 
 ```java
 Kloakd client = Kloakd.builder()

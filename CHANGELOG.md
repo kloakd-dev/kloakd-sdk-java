@@ -7,6 +7,16 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Security: a hand-off is polled only on the base URL's origin (GAP-SEC-37)
+
+- `HttpTransport.resolveUrl` (used by `followHandOff`) throws
+  `PollUrlRefusedException` (code `poll_url_refused`, `getPollUrl()`,
+  `getAllowedOrigin()`) when a 202's `poll_url` resolves to another origin
+  (scheme, host or port; `//host` included) or is not a valid URI, before
+  any poll; the API key is not sent there. Before, a full `http(s)` URL was
+  polled as it was, with the API key. The API sends a path, which is followed
+  on the base URL as before.
+
 ### Added: Fetchyr's 503 when no crawler ran the task (29 November 2026; GAP-SDK-34)
 
 For kobe-scraper f947fdc9 and later (`modules/fetchyr/router.py`
