@@ -71,6 +71,32 @@ public final class Kloakd {
     public FetchyrNamespace fetchyr() { return fetchyr; }
     public KolektrNamespace kolektr() { return kolektr; }
 
+    // ── Organisation and data use ───────────────────────────────────────────
+
+    /** The path of whoami, from the API root (kobe-scraper kernel/whoami_router.py). */
+    static final String WHOAMI_PATH = "/api/v1/auth/whoami";
+
+    /** The organisation this client acts for. */
+    public String organizationId() { return transport.organizationId(); }
+
+    /**
+     * The organisation this API key acts for: its id, slug, name, plan (the
+     * billing tier every route applies) and modules
+     * ({@code GET /api/v1/auth/whoami}). Not metered.
+     */
+    public WhoAmI whoami() {
+        return WhoAmI.from(transport.getRoot(WHOAMI_PATH));
+    }
+
+    /**
+     * The organisation's data use this billing period: GB used, the plan's
+     * limit, what remains, top-ups and the bytes by kind of work
+     * ({@code GET activity/usage}). Not metered.
+     */
+    public Usage usage() {
+        return Usage.from(transport.get("activity/usage", null));
+    }
+
     // ── Hand-off ────────────────────────────────────────────────────────────
 
     /**
@@ -643,6 +669,30 @@ public final class Kloakd {
         public Builder httpClient(HttpClient httpClient) {
             this.httpClient = httpClient;
             return this;
+        }
+
+        /**
+         * Build a client for the organisation the API key acts for, which it asks the
+         * API first ({@code GET /api/v1/auth/whoami}): {@link #organizationId} is not
+         * needed (it is replaced). An invalid key throws {@link AuthenticationException}.
+         *
+         * <pre>{@code
+         * Kloakd client = Kloakd.builder().apiKey(System.getenv("KLOAKD_API_KEY")).buildFromApiKey();
+         * }</pre>
+         */
+        public Kloakd buildFromApiKey() {
+            if (apiKey == null || apiKey.isBlank())
+                throw new IllegalArgumentException("apiKey is required");
+            var probe = new HttpTransport(apiKey, "",
+                    baseUrl != null ? baseUrl : DEFAULT_BASE_URL,
+                    timeout != null ? timeout : DEFAULT_TIMEOUT,
+                    maxRetries >= 0 ? maxRetries : DEFAULT_MAX_RETRIES,
+                    httpClient);
+            WhoAmI me = WhoAmI.from(probe.getRoot(WHOAMI_PATH));
+            if (me.organizationId() == null || me.organizationId().isBlank())
+                throw new IllegalStateException("the API named no organisation for this key");
+            this.organizationId = me.organizationId();
+            return new Kloakd(this);
         }
 
         public Kloakd build() {

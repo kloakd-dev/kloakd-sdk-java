@@ -1,5 +1,16 @@
 # Routes called by the Java SDK
 
+## Unreleased: whoami and usage
+
+From kobe-scraper `kernel/whoami_router.py` and
+`api/v1/kernel/activity_router.py` (`activity_usage`); both routes were in
+the backend's list.
+
+| Method | Path | Unreleased |
+|---|---|---|
+| GET | /api/v1/auth/whoami | `whoami()` and `Builder#buildFromApiKey()`; the path is from the API root, not under the organisation |
+| GET | activity/usage | `usage()` |
+
 ## 0.8.0: crawl resource counts and Kolektr list bounds
 
 From kobe-scraper main 3ea9db55. No route is added or removed.

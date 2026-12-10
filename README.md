@@ -60,6 +60,26 @@ var data = client.kolektr().extract("https://target.com/products",
 data.records().forEach(System.out::println);
 ```
 
+## Your organisation and data use
+
+Every route takes your organisation's id. `buildFromApiKey()` asks the API
+which organisation the key acts for, so the key is all you need; `whoami()`
+and `usage()` are not metered:
+
+```java
+Kloakd client = Kloakd.builder().apiKey(System.getenv("KLOAKD_API_KEY")).buildFromApiKey(); // GET /api/v1/auth/whoami
+WhoAmI me = client.whoami();
+System.out.println(me.organizationId() + " " + me.planTier() + " " + me.entitledModules());
+
+Usage used = client.usage(); // GET activity/usage
+System.out.println(used.gbUsed() + " of " + used.gbLimit() + ", by kind " + used.byKindBytes());
+```
+
+`planTier()` is the billing tier every route applies. `gbLimit()` and
+`gbRemaining()` are null on an unlimited plan; `allowed()` is false when new
+work would be refused (`reason()`, for example `gb_exhausted`). An invalid
+key throws `AuthenticationException`.
+
 ## Modules
 
 | Namespace | Description |
@@ -427,9 +447,11 @@ Pages are read from `webgrph/crawl/{id}/pages` (`getCrawlPages(crawlId,
 cursor, limit[, includeGrouping])`): `limit` is 1–1000 (0 for the API's
 default of 100; anything else throws `IllegalArgumentException`), and the
 cursor is the previous page's `next_cursor` (any other value is answered
-with 422). Only fetched pages are listed, each under the page the crawl found
-it on, and the crawl's `totalPages()` and `maxDepthReached()` count fetched
-pages only. `includeGrouping` (also on `waitForCrawl(id, interval, timeout,
+with 422). Every page the crawl found is listed, fetched or not, each under
+the page it was found on, and the crawl's `totalPages()` and
+`maxDepthReached()` count those pages; whether each was fetched is its fetch
+status (`metadata.fetch_status`), and the crawl's pages fetched and unfetched
+count them, so `totalPages()` can be larger than the pages fetched. `includeGrouping` (also on `waitForCrawl(id, interval, timeout,
 true)`) adds the hierarchy's grouping folders, which were never fetched:
 `PageNode.isGrouping()` (`metadata.is_grouping`) is true for them. The raw
 pages in a crawl's `pipeline_complete` event (`metadata.discovery_response.pages`)
@@ -561,6 +583,11 @@ Files.write(Path.of(a.id() + ".html"), html);
 
 A batch extracts a list of URLs, one item per URL, and holds one work slot
 until it ends. It needs a live key (a test key is refused with 403).
+
+`entityType` and `fields` ask the AI extractor for items of that kind: it
+decides the field names itself, and may not use yours. For exact fields,
+give CSS selectors instead, as the extraction config
+`{"selectors": {"title": "h1", "price": ".price"}}`.
 
 ```java
 BatchJob batch = client.createBatchJob(

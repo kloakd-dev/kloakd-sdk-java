@@ -5,6 +5,28 @@ All notable changes to the KLOAKD Java SDK will be documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+From the end-to-end test against the live API of 10 December 2026.
+
+### Added
+- `client.whoami()` (`GET /api/v1/auth/whoami`): the organisation the key
+  acts for (`WhoAmI`: `organizationId`, `organizationSlug`,
+  `organizationName`, `planTier`, `entitledModules`, `credential`, `raw`).
+- `client.usage()` (`GET activity/usage`): the billing period's data use
+  (`Usage`: `gbUsed`, `gbLimit`, `gbRemaining`, `gbPct`,
+  `topupGbRemaining`, `allowed`, `reason`, `byKindBytes`, `periods`, `raw`).
+- `Kloakd.builder().apiKey(key).buildFromApiKey()`: a client for the key's
+  organisation, asked of whoami, so no organisation id is needed;
+  `client.organizationId()` names it. The whoami request is sent without
+  `X-Kloakd-Organization`. `HttpTransport.getRoot(path)` and
+  `HttpTransport.organizationId()`.
+
+### Fixed
+- README: `totalPages()` counts every page the crawl found, fetched or not.
+- README: batch `fields` are a request to the AI extractor, which names
+  the fields itself; exact fields need the extraction config's selectors.
+
 ## [0.8.0] — 2026-12-09
 
 ### Security: a hand-off is polled only on the base URL's origin (GAP-SEC-37)

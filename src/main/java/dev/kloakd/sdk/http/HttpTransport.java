@@ -152,14 +152,29 @@ public class HttpTransport {
     // ── Auth headers ──────────────────────────────────────────────────────────
 
     private HttpRequest.Builder baseRequest(String url) {
-        return HttpRequest.newBuilder()
+        var builder = HttpRequest.newBuilder()
                 .uri(URI.create(url))
                 .timeout(timeout)
-                .header("Authorization", "Bearer " + apiKey)
-                .header("X-Kloakd-Organization", organizationId)
+                .header("Authorization", "Bearer " + apiKey);
+        if (organizationId != null && !organizationId.isEmpty()) {
+            // Kloakd.Builder#buildFromApiKey asks whoami before it knows the organisation.
+            builder.header("X-Kloakd-Organization", organizationId);
+        }
+        return builder
                 .header("X-Kloakd-SDK", "java/" + SDK_VERSION)
                 .header("User-Agent", USER_AGENT)
                 .header("Content-Type", "application/json");
+    }
+
+    /** The organisation this transport acts for ("" before whoami has named it). */
+    public String organizationId() { return organizationId == null ? "" : organizationId; }
+
+    /**
+     * GET a path from the API root ({@code /api/v1/auth/whoami}), not under the
+     * organisation's prefix; resolved on the base URL's origin as {@link #resolveUrl} does.
+     */
+    public Map<String, Object> getRoot(String path) {
+        return parseBody(text(exchange("GET", resolveUrl(path), null).body()));
     }
 
     // ── Sync request with retry ───────────────────────────────────────────────
