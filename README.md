@@ -775,6 +775,28 @@ byte[] zip = client.skanyr().exportSite(siteId, null, 0);
 Path values (ids, and the API endpoint URL of `kolektr/api-data/...`) are
 percent-encoded by the SDK.
 
+### Browser sessions and KloakdPage (0.9.0)
+
+A browser session is a real browser on Kloakd's crawlers, through a residential exit, that you drive one step at a time. `client.browser().page(...)` opens one and gives it the common calls of a Playwright `Page`:
+
+```java
+var opts = new BrowserNamespace.OpenOptions().country("US");
+try (var page = client.browser().page("https://example.com", opts)) {
+    page.fill("input[name=q]", "oolong");        // Playwright selectors: CSS, text=, xpath=, role=
+    page.click("text=Search");
+    page.press("input[name=q]", "Enter");
+    page.selectOption("select#size", "Large");
+    System.out.println(page.title() + " " + page.url());
+    page.screenshot(Path.of("shot.png"));
+    System.out.println(page.text());              // the page as Markdown
+    page.click(BrowserNamespace.ref(4));          // element 4 of the last look (page.look())
+}
+```
+
+Each call is one Kloakd step: Kloakd's own browser does the work, so the page sees none of the commands bot checks detect in a client's own DevTools (CDP) connection. `goto` is a reserved word in Java, so it is `navigate(url)` (or `goTo(url)`). A step that pays or deletes throws `ApprovalRequiredException` until a person approves it in the dashboard (Browser sessions); send it again with `client.browser().step(page.sessionId(), "click", Map.of("selector", ..., "approval_id", e.getApprovalId()))`. A step that cannot be done throws `BrowserStepException` (`getPage()` is the look after it).
+
+`client.browser().open`, `get`, `step` and `close` are the raw routes. `OpenOptions.cdp(true)` also gives a `connect_url` for your own Playwright, Puppeteer, Stagehand or Browser Use client, and `cdpProtected(true)` holds back the commands bot checks detect.
+
 ## Configuration
 
 ```java

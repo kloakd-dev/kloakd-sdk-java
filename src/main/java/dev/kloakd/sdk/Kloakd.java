@@ -36,6 +36,7 @@ public final class Kloakd {
     private final ParlyrNamespace parlyr;
     private final FetchyrNamespace fetchyr;
     private final KolektrNamespace kolektr;
+    private final BrowserNamespace browser;
     private final HttpTransport transport;
 
     private Kloakd(Builder builder) {
@@ -61,6 +62,7 @@ public final class Kloakd {
         this.parlyr  = new ParlyrNamespace(transport);
         this.fetchyr = new FetchyrNamespace(transport);
         this.kolektr = new KolektrNamespace(transport);
+        this.browser = new BrowserNamespace(transport);
     }
 
     public EvadrNamespace evadr()   { return evadr; }
@@ -70,6 +72,8 @@ public final class Kloakd {
     public ParlyrNamespace parlyr() { return parlyr; }
     public FetchyrNamespace fetchyr() { return fetchyr; }
     public KolektrNamespace kolektr() { return kolektr; }
+    /** Browser sessions and {@link KloakdPage} (0.9.0). */
+    public BrowserNamespace browser() { return browser; }
 
     // ── Organisation and data use ───────────────────────────────────────────
 

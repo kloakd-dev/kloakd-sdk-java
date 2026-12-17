@@ -1,0 +1,4 @@
+POST	/api/v1/organizations/{organization_id}/browser/sessions
+GET	/api/v1/organizations/{organization_id}/browser/sessions/{session_id}
+POST	/api/v1/organizations/{organization_id}/browser/sessions/{session_id}/actions
+DELETE	/api/v1/organizations/{organization_id}/browser/sessions/{session_id}

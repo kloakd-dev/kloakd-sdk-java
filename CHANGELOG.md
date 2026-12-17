@@ -5,6 +5,24 @@ All notable changes to the KLOAKD Java SDK will be documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.0] — Unreleased
+
+### Added
+- `client.browser()`: browser sessions (`open`, `get`, `step`, `close`;
+  kobe-scraper `api/v1/browser_sessions.py`). `open` waits for a browser
+  still starting and keeps the `connect_url` of a `cdp(true)` session.
+- `client.browser().page(url, options)` returns a `KloakdPage`
+  (`AutoCloseable`) with the common calls of a Playwright `Page`:
+  `navigate`/`goTo`, `click`, `fill`, `type`, `press`, `selectOption`,
+  `scroll`, `waitForTimeout`, `goBack`, `reload`, `title`, `url`, `text`,
+  `screenshot`, `observe`, `keyboard().press`, `close`. Selectors are
+  Playwright selectors, sent as the step's `selector` (needs the API of
+  17 Dec 2026 or later); `BrowserNamespace.ref(n)` is element `n` of the
+  last look.
+- `BrowserStepException` (a step that could not be done) and
+  `ApprovalRequiredException` (a step that pays or deletes waits for a
+  person; `getApprovalId()`).
+
 ## [0.8.1] — 2026-12-10
 
 From the end-to-end test against the live API of 10 December 2026.
